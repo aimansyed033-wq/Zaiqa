@@ -1,0 +1,66 @@
+{
+  "expo": {
+    "name": "Zaiqa",
+    "slug": "zaiqa",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#D9F5C8",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "android.permission.RECORD_AUDIO"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "output": "single",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-image",
+      "expo-font",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Zaiqa needs your photos to recognize dishes and ingredients.",
+          "cameraPermission": "Zaiqa needs the camera to snap dishes and ingredients."
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Zaiqa uses your location to show stores near you and to help riders find you."
+        }
+      ]
+    ],
+    "scheme": "zaiqa",
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "c4e893dc-ee43-4257-8c57-76430cfc1d11"
+      }
+    },
+    "owner": "zainabshoaib256",
+    "updates": {
+      "url": "https://u.expo.dev/c4e893dc-ee43-4257-8c57-76430cfc1d11"
+    },
+    "runtimeVersion": {
+      "policy": "sdkVersion"
+    }
+  }
+}
