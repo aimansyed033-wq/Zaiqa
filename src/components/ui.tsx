@@ -48,8 +48,8 @@ export function Header({ name, subtitle = 'Welcome back' }: { name: string; subt
         </T>
         <T style={{ fontSize: 13, color: colors.inkSoft }}>{subtitle}</T>
       </View>
-      {/* Settings: appearance, notifications, language, privacy, about */}
-      <CircleButton icon="settings-outline" onPress={() => router.push('/settings')} />
+      {/* Notifications: order alerts and meal reminders */}
+      <CircleButton icon="notifications" onPress={() => router.push('/notifications')} />
     </View>
   );
 }

@@ -690,4 +690,7 @@ export const ur: Record<string, string> = {
   'A store and a rider see only what they need to deliver your order.': 'سٹور اور رائیڈر صرف وہی دیکھتے ہیں جو آرڈر پہنچانے کے لیے ضروری ہے۔',
   Report: 'رپورٹ',
   Favourites: 'پسندیدہ',
+  'Orders and meal reminders': 'آرڈر اور کھانے کی یاد دہانی',
+  'New order #{id}': 'نیا آرڈر #{id}',
+  '{name} · {n} items · Rs {total}': '{name} · {n} چیزیں · Rs {total}',
 };

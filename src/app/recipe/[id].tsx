@@ -2,12 +2,12 @@ import { Ionicons } from '@expo/vector-icons';
 import { t } from '../../lib/i18n';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Linking, ScrollView, View } from 'react-native';
+import { Alert, Linking, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { RecipeSteps } from '../../components/RecipeSteps';
-import { Button, CircleButton, ErrorBox, HealthBadge, Loading, Pill, Plate, T } from '../../components/ui';
+import { Button, CircleButton, ErrorBox, HealthBadge, Loading, Plate, T } from '../../components/ui';
 import { api } from '../../lib/api';
-import { colors, pastel, PastelName, radius } from '../../lib/theme';
+import { colors, pastel, radius } from '../../lib/theme';
 import { useData } from '../../lib/useData';
 
 export default function Recipe() {
@@ -17,6 +17,8 @@ export default function Recipe() {
   const insets = useSafeAreaInsets();
   const [servings, setServings] = useState(1);
   const [logging, setLogging] = useState(false);
+  const [section, setSection] = useState<'ingredients' | 'recipe' | 'swaps'>('ingredients');
+  const [dietOpen, setDietOpen] = useState(false);
 
   const dish = useData(() => api.getDish(id, have), [id, params.have]);
   const today = useData(() => api.today());
@@ -39,11 +41,6 @@ export default function Recipe() {
   const swaps = d.ingredients.filter((i) => i.substitutes.length && (have ? i.have === false : true));
   const left = today.data ? today.data.left - Math.round(d.kcal * servings) : null;
 
-  const tags: { label: string; color: PastelName }[] = [
-    { label: d.meal_type, color: 'green' },
-    ...(d.category ? [{ label: d.category, color: 'pink' as PastelName }] : []),
-    d.protein >= 25 ? { label: 'High protein', color: 'blue' } : d.kcal < 350 ? { label: 'Light', color: 'blue' } : { label: 'Filling', color: 'yellow' },
-  ];
 
   async function toggleFav() {
     try {
@@ -81,7 +78,7 @@ export default function Recipe() {
           </View>
           <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
             <View style={{ position: 'absolute', width: 300, height: 300, borderRadius: 150, borderWidth: 1, borderColor: 'rgba(255,255,255,0.55)' }} />
-            <View style={{ position: 'absolute', width: 250, height: 250, borderRadius: 125, borderWidth: 1, borderColor: 'rgba(255,255,255,0.7)' }} />
+            <View style={{ position: 'absolute', width: 250, height: 250, borderRadius: 125, borderWidth: 1, borderColor: colors.glass }} />
             <Plate emoji={d.emoji} uri={d.image_url} size={200} />
           </View>
         </View>
@@ -132,33 +129,33 @@ export default function Recipe() {
             ))}
           </View>
 
-          <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap' }}>
-            {tags.map((t) => (
-              <Pill key={t.label} label={t.label} color={t.color} />
-            ))}
-          </View>
-
-          {/* Diet check */}
-          <View style={{ backgroundColor: colors.soft, borderRadius: radius.md, padding: 16, gap: 10 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-              <T w="semibold" style={{ fontSize: 15 }}>
-                Your diet check
+          {/* Diet check: tap to see calories and health warnings */}
+          <View style={{ backgroundColor: colors.soft, borderRadius: radius.md, overflow: 'hidden' }}>
+            <Pressable onPress={() => setDietOpen((o) => !o)} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 16 }}>
+              <Ionicons name="fitness-outline" size={20} color={colors.ink} />
+              <T w="semibold" style={{ fontSize: 15, flex: 1 }}>
+                Diet check
               </T>
               <HealthBadge health={d.health} />
-            </View>
-            {d.warnings.length ? (
-              d.warnings.map((w) => (
-                <View key={w} style={{ flexDirection: 'row', gap: 8 }}>
-                  <Ionicons name="alert-circle-outline" size={16} color={d.health === 'avoid' ? colors.avoid : colors.careful} style={{ marginTop: 2 }} />
-                  <T style={{ flex: 1, fontSize: 13.5, lineHeight: 20, color: colors.inkSoft }}>{w}</T>
-                </View>
-              ))
-            ) : (
-              <T style={{ fontSize: 13.5, lineHeight: 20, color: colors.inkSoft }}>Nothing in this dish clashes with your health profile.</T>
-            )}
-            <T style={{ fontSize: 12.5, color: colors.muted }}>
-              Calorie range: {Math.round(d.kcal * 0.85)}–{Math.round(d.kcal * 1.15)} kcal per serving · P {d.protein}g · C {d.carbs}g · F {d.fat}g
-            </T>
+              <Ionicons name={dietOpen ? 'chevron-up' : 'chevron-down'} size={18} color={colors.inkSoft} />
+            </Pressable>
+            {dietOpen ? (
+              <View style={{ paddingHorizontal: 16, paddingBottom: 16, gap: 10 }}>
+                {d.warnings.length ? (
+                  d.warnings.map((w) => (
+                    <View key={w} style={{ flexDirection: 'row', gap: 8 }}>
+                      <Ionicons name="alert-circle-outline" size={16} color={d.health === 'avoid' ? colors.avoid : colors.careful} style={{ marginTop: 2 }} />
+                      <T style={{ flex: 1, fontSize: 13.5, lineHeight: 20, color: colors.inkSoft }}>{w}</T>
+                    </View>
+                  ))
+                ) : (
+                  <T style={{ fontSize: 13.5, lineHeight: 20, color: colors.inkSoft }}>Nothing in this dish clashes with your health profile.</T>
+                )}
+                <T style={{ fontSize: 12.5, color: colors.muted }}>
+                  Calorie range: {Math.round(d.kcal * 0.85)}–{Math.round(d.kcal * 1.15)} kcal per serving · P {d.protein}g · C {d.carbs}g · F {d.fat}g
+                </T>
+              </View>
+            ) : null}
           </View>
 
           {/* I ate this */}
@@ -202,77 +199,100 @@ export default function Recipe() {
             </T>
           ) : null}
 
-          {/* Ingredients */}
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-            <T w="semibold" style={{ fontSize: 24, color: colors.ink, letterSpacing: -0.4 }}>
-              Ingredients
-            </T>
-            <CircleButton icon="logo-youtube" size={42} onPress={() => Linking.openURL(d.youtube_url)} />
-          </View>
-
-          <View style={{ gap: 10 }}>
-            <T style={{ color: colors.muted, fontSize: 13 }}>
-              {t('{n} ingredients', { n: d.ingredients.length }) + (have ? ' · ' + (missing.length ? t('{n} missing at home', { n: missing.length }) : t('you have everything')) : '')}
-            </T>
-            {d.ingredients.map((i) => (
-              <View key={i.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.soft, borderRadius: radius.sm, padding: 14 }}>
-                <Ionicons
-                  name={i.have === false ? 'add-circle-outline' : i.have ? 'checkmark-circle' : 'ellipse'}
-                  size={i.have === null ? 10 : 22}
-                  color={i.have === false ? colors.careful : i.have ? colors.fit : (pastel[d.color] ?? pastel.peach).deep}
-                  style={i.have === null ? { marginHorizontal: 6 } : undefined}
-                />
-                <View style={{ flex: 1 }}>
-                  <T w="medium" style={{ fontSize: 14 }}>
-                    {i.name}
+          {/* Ingredients | Recipe | Swaps: one at a time, no long scroll */}
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            {(
+              [
+                ['ingredients', 'Ingredients', d.ingredients.length],
+                ['recipe', 'Recipe', d.steps.length],
+                ['swaps', 'Swaps', swaps.reduce((n, i) => n + i.substitutes.length, 0)],
+              ] as const
+            ).map(([k, label, n]) => {
+              const on = section === k;
+              return (
+                <Pressable
+                  key={k}
+                  onPress={() => setSection(k)}
+                  style={{ flex: 1, alignItems: 'center', gap: 2, paddingVertical: 12, borderRadius: radius.md, backgroundColor: on ? colors.solid : p.bg }}
+                >
+                  <T w="semibold" style={{ fontSize: 14, color: on ? '#fff' : colors.ink }}>
+                    {label}
                   </T>
-                  {i.is_staple || i.is_optional ? (
-                    <T style={{ fontSize: 11, color: colors.muted }}>{i.is_optional ? 'optional garnish' : 'kitchen basic'}</T>
-                  ) : null}
-                </View>
-                <T style={{ color: colors.muted, fontSize: 13 }}>{i.qty}</T>
-              </View>
-            ))}
+                  <T style={{ fontSize: 11.5, color: on ? '#C9CACF' : colors.inkSoft }}>{String(n)}</T>
+                </Pressable>
+              );
+            })}
+          </View>
 
-            {/* Shop: compare prices of what is missing (or all main ingredients) at nearby stores */}
-            {toBuy.length ? (
-              <Button
-                label={missing.length ? t('Buy {n} missing items', { n: missing.length }) : 'Buy ingredients nearby'}
-                icon="basket-outline"
-                dark={!!missing.length}
-                onPress={() => router.push({ pathname: '/shop', params: { q: toBuy.join(', ') } })}
-                style={{ marginTop: 4 }}
-              />
-            ) : null}
-
-            {swaps.length ? (
-              <View style={{ backgroundColor: colors.yellow, borderRadius: radius.md, padding: 16, gap: 8, marginTop: 6 }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                  <Ionicons name="swap-horizontal" size={18} color={colors.ink} />
-                  <T w="semibold">Smart swaps</T>
-                </View>
-                {swaps.flatMap((i) =>
-                  i.substitutes.map((s) => (
-                    <T key={i.id + s.use} style={{ fontSize: 13.5, lineHeight: 20 }}>
-                      {t('No {a}? Use {b}', { a: i.name, b: s.use }) + (s.note ? ` (${s.note.charAt(0).toLowerCase() + s.note.slice(1)})` : '') + '.'}
+          {section === 'ingredients' ? (
+            <View style={{ gap: 10 }}>
+              <T style={{ color: colors.muted, fontSize: 13 }}>
+                {t('{n} ingredients', { n: d.ingredients.length }) + (have ? ' · ' + (missing.length ? t('{n} missing at home', { n: missing.length }) : t('you have everything')) : '')}
+              </T>
+              {d.ingredients.map((i) => (
+                <View key={i.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.soft, borderRadius: radius.sm, padding: 14 }}>
+                  <Ionicons
+                    name={i.have === false ? 'add-circle-outline' : i.have ? 'checkmark-circle' : 'ellipse'}
+                    size={i.have === null ? 10 : 22}
+                    color={i.have === false ? colors.careful : i.have ? colors.fit : (pastel[d.color] ?? pastel.peach).deep}
+                    style={i.have === null ? { marginHorizontal: 6 } : undefined}
+                  />
+                  <View style={{ flex: 1 }}>
+                    <T w="medium" style={{ fontSize: 14 }}>
+                      {i.name}
                     </T>
-                  )),
-                )}
-              </View>
-            ) : null}
-          </View>
+                    {i.is_staple || i.is_optional ? (
+                      <T style={{ fontSize: 11, color: colors.muted }}>{i.is_optional ? 'optional garnish' : 'kitchen basic'}</T>
+                    ) : null}
+                  </View>
+                  <T style={{ color: colors.muted, fontSize: 13 }}>{i.qty}</T>
+                </View>
+              ))}
 
-          {/* Recipe: cooking steps, always shown below the ingredients */}
-          <T w="semibold" style={{ fontSize: 24, color: colors.ink, letterSpacing: -0.4, marginTop: 6 }}>
-            Recipe
-          </T>
-          <View style={{ gap: 12 }}>
-            {d.steps.length === 0 ? (
-              <T style={{ color: colors.muted, fontSize: 13.5 }}>No cooking steps saved for this dish yet. Watch the YouTube recipe below.</T>
-            ) : null}
-            <RecipeSteps steps={d.steps} color={p.bg} />
-            <Button label="Watch on YouTube" icon="logo-youtube" onPress={() => Linking.openURL(d.youtube_url)} style={{ marginTop: 8 }} />
-          </View>
+              {/* Shop: compare prices of what is missing (or all main ingredients) at nearby stores */}
+              {toBuy.length ? (
+                <Button
+                  label={missing.length ? t('Buy {n} missing items', { n: missing.length }) : 'Buy ingredients nearby'}
+                  icon="basket-outline"
+                  dark={!!missing.length}
+                  onPress={() => router.push('/shop')}
+                  style={{ marginTop: 4 }}
+                />
+              ) : null}
+            </View>
+          ) : null}
+
+          {section === 'recipe' ? (
+            <View style={{ gap: 12 }}>
+              {d.steps.length === 0 ? (
+                <T style={{ color: colors.muted, fontSize: 13.5 }}>No cooking steps saved for this dish yet. Watch the YouTube recipe below.</T>
+              ) : null}
+              {/* Our step cards, with Read aloud */}
+              <RecipeSteps steps={d.steps} color={p.bg} />
+              <Button label="Watch on YouTube" icon="logo-youtube" onPress={() => Linking.openURL(d.youtube_url)} style={{ marginTop: 8 }} />
+            </View>
+          ) : null}
+
+          {section === 'swaps' ? (
+            <View style={{ gap: 10 }}>
+              {swaps.length ? (
+                <View style={{ backgroundColor: colors.yellow, borderRadius: radius.md, padding: 16, gap: 8 }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                    <Ionicons name="swap-horizontal" size={18} color={colors.ink} />
+                    <T w="semibold">Smart swaps</T>
+                  </View>
+                  {swaps.flatMap((i) =>
+                    i.substitutes.map((s) => (
+                      <T key={i.id + s.use} style={{ fontSize: 13.5, lineHeight: 20 }}>
+                        {t('No {a}? Use {b}', { a: i.name, b: s.use }) + (s.note ? ` (${s.note.charAt(0).toLowerCase() + s.note.slice(1)})` : '') + '.'}
+                      </T>
+                    )),
+                  )}
+                </View>
+              ) : null}
+              {swaps.length === 0 ? <T style={{ color: colors.muted, fontSize: 13.5 }}>No swaps needed for this dish.</T> : null}
+            </View>
+          ) : null}
         </View>
       </ScrollView>
     </View>
